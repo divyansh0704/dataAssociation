@@ -7,6 +7,11 @@ const userSchema = new mongoose.Schema({
     age:Number,
     email:String,
     password:String,
+    profilepic:{
+        type:String,
+        default:"profile.png"
+
+    },
     posts:[
         {
             type:mongoose.Schema.Types.ObjectId,

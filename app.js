@@ -6,6 +6,8 @@ const path = require("path");
 const cookieParser = require("cookie-parser");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken")
+const upload = require("./config/multerConfig");
+
 
 
 app.set("view engine", "ejs");
@@ -26,6 +28,9 @@ app.get("/profile", isLoggedIn, async(req, res) => {
     let user = await userModel.findOne({email:req.user.email}).populate("posts")
     
     res.render("profile",{user});
+})
+app.get("/profile/upload",isLoggedIn,(req,res)=>{
+    res.render("profileupload")
 })
 app.get("/logout", async (req, res) => {
     res.clearCookie("token");
@@ -127,6 +132,15 @@ app.post("/update/:id",isLoggedIn,async(req,res)=>{
     res.redirect("/profile");
 
 
+})
+
+app.post("/upload",upload.single("image"),isLoggedIn,async(req,res)=>{
+    // console.log(req.file)
+    let {email} = req.user;
+    let user = await userModel.findOneAndUpdate({email},{
+        profilepic:req.file.filename
+    })
+    res.redirect("/profile")
 })
 function isLoggedIn(req, res, next) {
     const token = req.cookies.token;
